@@ -66,7 +66,7 @@ Within the `mc.config` file, you should see a PHP function `getDBConfig()` that 
 ```
 function getDBConfig(){
         $db_config = array(
-                "db_host" => "database_hostname";
+                "db_host" => "database_hostname",
                 "db_login" => "database_user_login",
                 "db_pw" => "database_user_password",
                 "db_name" => "database_name"
