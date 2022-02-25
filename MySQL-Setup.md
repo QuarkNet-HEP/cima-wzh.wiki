@@ -20,7 +20,7 @@ Once you have MySQL installed with a 'root' user and password, you need to do fi
 ## 1) The CIMA MySQL user
 Like the Linux 'root' user, the MySQL 'root' user has elevated permissions, so you shouldn't use it for everyday work.  Instead, create an *ad hoc* user for CIMA to access the database with.  We'll call it 'cimauser', but you can name it whatever you want to.
 
-Login to your MySQL shell as 'root' as shown above (since root permissions are required to create a new user).  What MySQL considers a "user" is really a combination of a username and a hostname, where the hostname in this case is the location of the MySQL server installation with respect to the Apache installation.  If you're running both from the same machine, the host will be `localhost`; if your MySQL server is on a separate server (say, `i2u2-db.crc.nd.edu`), you'll use that.  We'll assume `localhost` for the sake of discussion, in which case what we'll be creating is a MySQL user 'cimauser'@'localhost'.  Note that MySQL insists on the use of single quotes around each part, as shown.
+Login to your MySQL shell as 'root' as shown above (since root permissions are required to create a new user).  What MySQL considers a "user" is really a combination of a username and a hostname, where the hostname is the location of the MySQL server.  If you're running both from the same machine, the host will be `localhost`; if your MySQL server is on a separate server (say, `i2u2-db.crc.nd.edu`), you'll use that.  We'll assume `localhost` for the sake of discussion, in which case what we'll be creating is a MySQL user 'cimauser'@'localhost'.  Note that MySQL insists on the use of single quotes around each part, as shown.
 
 Run this command to create the user:
 
@@ -65,16 +65,16 @@ CIMA needs to know these four parameters in order to interact with the database.
 Within the `mc.config` file, you should see a PHP function `getDBConfig()` that defines and returns an associative array of configuration parameters, `$db_config`, as in the sample file:
 ```
 function getDBConfig(){
-        $db_config = array(
-                "db_host" => "database_hostname",
-                "db_login" => "database_user_login",
-                "db_pw" => "database_user_password",
-                "db_name" => "database_name"
-        );
+    $db_config = array(
+        "db_host" => "{database_hostname}",
+        "db_login" => "{database_user_login}",
+        "db_pw" => "{database_user_password}",
+        "db_name" => "{database_name}"
+    );
 
-        return $db_config;
+    return $db_config;
 }
 ```
-For each parameter, replace the value on the right side of the `=>` symbol with the appropriate value (keep the double quotes).  Save and close the file.
+For each parameter, replace the value on the right side of the `=>` symbol with the appropriate value (keep the double quotes but not the curly braces).  Save and close the file.
 
 CIMA and MySQL should now be fully prepared to work with each other.  If you get errors at any part of the process, do a web search for the error message or contact Joel.
