@@ -41,3 +41,50 @@ You'll access the CIMA source code through the QuarkNet GitHub [repository](http
 ```
 $ sudo apt install git
 ```
+
+# Local Development
+This guide will help you set up a localhost development environment for CIMA.  This has not been tested start-to-finish and is largely educated supposition.  Corrections and feedback are welcomed.
+
+1) Establish a working directory
+Since CIMA is a CGI-based PHP webapp, its source code does not need to be placed within the traditional Apache `DocumentRoot` of `/var/www/`.  In production, CIMA files are placed within the home directory of the `quarkcat` user, a utility user originally created to manage the I2U2 e-Labs.  Changing this is an active but complex TODO item, since CIMA has nothing to do with the e-Labs.  In this guide, we will call this directory `$CIMA_HOME` and use `$CIMA_HOME=/var/php/cima/` when a concrete example is needed, but this is ultimately the developer's choice.
+
+2) Clone the CIMA repo
+Clone CIMA to `$CIMA_HOME` on your machine using the method of your choice:
+
+* HTTPS: `/var/php/cima$ git clone https://github.com/QuarkNet-HEP/cima-wzh.git`
+
+* SSH: `/var/php/cima$ git clone git@github.com:QuarkNet-HEP/cima-wzh.git`
+  (You'll need to have [established an SSH key](https://docs.github.com/en/authentication/connecting-to-github-with-ssh) with GitHub prior to using this.)
+
+* GitHub CLI: `gh repo clone QuarkNet-HEP/cima-wzh`
+  (I've never used this.  You're on your own.)
+
+3) Configure Apache
+Create a file `/etc/apache2/sites-available/cima.conf`.  This is the Debian/Ubuntu configuration location; you'll have to adjust as necessary if you're using a different OS.  You can use anything besides `cima` in `cima.conf` as long as you adjust everything following accordingly.
+
+Add this configuration:
+```
+<VirtualHost *:80>
+    ServerName localhost
+
+    DirectoryIndex index.php index.html index.htm index.shtml
+
+    # CIMA
+    DocumentRoot "$CIMA_HOME"
+    Alias        /cms/cima    "$CIMA_HOME"
+    AliasMatch   ^/elab/(.*)/cima/(.*)$      $CIMA_HOME/$2
+
+    <Directory "$CIMA_HOME">
+        Options Indexes FollowSymlinks MultiViews
+        AllowOverride none
+	Require local
+    </Directory>
+
+<VirtualHost>
+```
+substituting for the four instances of `$CIMA_HOME` as appropriate.  Enable the config with
+```
+$ sudo a2ensite cima.conf
+$ sudo systemctl reload apache2.service
+```
+reloading Apache to pick up the new configuration.  Again, these are Debian/Ubuntu commands (the latter is Debian/Ubuntu using `systemd` in particular).  Adjust as necessary for your system.
