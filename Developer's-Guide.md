@@ -27,6 +27,7 @@ PHP is not installed by default in Ubuntu 20.04.  The repository package `php` i
 ```
 $ sudo apt install php libapache2-mod-php
 ```
+Installing `libapache2-mod-php` should enable it automatically, but you can check by looking for it in `/etc/apache2/mods-enabled/` (Debian/Ubuntu location).  If it's not there, enable it with `$ sudo a2enmod php7.x` (replacing `x` with whatever you have; hit TAB after typing `php` to auto-complete.  Again, this is the Debian/Ubuntu command).
 
 ## MySQL
 MySQL has separate packages for its client and server programs, and neither are installed by default in Ubuntu 20.04.  CIMA requires only the server.  That Ubuntu repository package is `mysql-server`; install it with
@@ -43,12 +44,14 @@ $ sudo apt install git
 ```
 
 # Local Development
-This guide will help you set up a localhost development environment for CIMA.  This has not been tested start-to-finish and is largely educated supposition.  Corrections and feedback are welcomed.
+This guide will help you set up a localhost development environment for CIMA.  **This procedure has not been tested start-to-finish and is largely educated supposition.**  Corrections and feedback are welcomed.
 
-1) Establish a working directory
+## 1) Establish a working directory
+
 Since CIMA is a CGI-based PHP webapp, its source code does not need to be placed within the traditional Apache `DocumentRoot` of `/var/www/`.  In production, CIMA files are placed within the home directory of the `quarkcat` user, a utility user originally created to manage the I2U2 e-Labs.  Changing this is an active but complex TODO item, since CIMA has nothing to do with the e-Labs.  In this guide, we will call this directory `$CIMA_HOME` and use `$CIMA_HOME=/var/php/cima/` when a concrete example is needed, but this is ultimately the developer's choice.
 
-2) Clone the CIMA repo
+## 2) Clone the CIMA repo
+
 Clone CIMA to `$CIMA_HOME` on your machine using the method of your choice:
 
 * HTTPS: `/var/php/cima$ git clone https://github.com/QuarkNet-HEP/cima-wzh.git`
@@ -59,7 +62,8 @@ Clone CIMA to `$CIMA_HOME` on your machine using the method of your choice:
 * GitHub CLI: `gh repo clone QuarkNet-HEP/cima-wzh`
   (I've never used this.  You're on your own.)
 
-3) Configure Apache
+## 3) Configure Apache
+
 Create a file `/etc/apache2/sites-available/cima.conf`.  This is the Debian/Ubuntu configuration location; you'll have to adjust as necessary if you're using a different OS.  You can use anything besides `cima` in `cima.conf` as long as you adjust everything following accordingly.
 
 Add this configuration:
@@ -82,9 +86,21 @@ Add this configuration:
 
 <VirtualHost>
 ```
-substituting for the four instances of `$CIMA_HOME` as appropriate.  Enable the config with
+substituting for the four instances of `$CIMA_HOME` as appropriate.  CIMA is currently served in production under the I2U2 e-Labs URL tree, and its internal links reflect this.  Thus, you'll need to keep the `Alias` and `AliasMatch` directives as shown until that situation is changed. 
+
+Enable the new config and reload Apache to pick up the new configuration:
 ```
 $ sudo a2ensite cima.conf
 $ sudo systemctl reload apache2.service
 ```
-reloading Apache to pick up the new configuration.  Again, these are Debian/Ubuntu commands (the latter is Debian/Ubuntu using `systemd` in particular).  Adjust as necessary for your system.
+Again, these are Debian/Ubuntu commands (the latter is Debian/Ubuntu using `systemd` in particular).  Adjust as necessary for your system.
+
+TODO: Do `mod_php` and `php.ini` require configuration for CIMA?
+
+## 4) Prepare the database
+
+This is enough work that it has its own wiki page: [MySQL Setup](https://github.com/QuarkNet-HEP/cima-wzh/wiki/MySQL-Setup).
+
+
+
+
