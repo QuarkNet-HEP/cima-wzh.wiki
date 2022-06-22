@@ -46,21 +46,23 @@ $ sudo apt install git
 # Local Development
 This guide will help you set up a localhost development environment for CIMA.  **This procedure has not been tested start-to-finish and is largely educated supposition.**  Corrections and feedback are welcomed.
 
-## 1) Establish a working directory
+## 1) Establish a service directory
 
-Since CIMA is a CGI-based PHP webapp, its source code does not need to be placed within the traditional Apache `DocumentRoot` of `/var/www/`.  In production, CIMA files are placed within the home directory of the `quarkcat` user, a utility user originally created to manage the I2U2 e-Labs.  Changing this is an active but complex TODO item, since CIMA has nothing to do with the e-Labs.  In this guide, we will call this directory `$CIMA_HOME` and use `$CIMA_HOME=/var/php/cima/` when a concrete example is needed, but this is ultimately the developer's choice.
+Since CIMA is a CGI-based PHP webapp, its source code does not need to be placed within the traditional Apache `DocumentRoot` of `/var/www/`.  As long as the webserver is properly configured, however, there's no harm in doing so.  In production, CIMA files are placed within the home directory of the `quarkcat` user, a utility user originally created to manage the I2U2 e-Labs.  Changing this is an active but complex TODO item, since CIMA has nothing to do with the e-Labs.  In this guide, we will call this directory `$CIMA_HOME` and use `$CIMA_HOME=/var/www/php/cima/` when a concrete example is needed, but this is ultimately the developer's choice.
 
 ## 2) Clone the CIMA repo
 
 Clone CIMA to `$CIMA_HOME` on your machine using the method of your choice:
 
-* HTTPS: `/var/php/cima$ git clone https://github.com/QuarkNet-HEP/cima-wzh.git`
+* HTTPS: `/var/www/php/cima$ git clone https://github.com/QuarkNet-HEP/cima-wzh.git`
 
-* SSH: `/var/php/cima$ git clone git@github.com:QuarkNet-HEP/cima-wzh.git`
-  (You'll need to have [established an SSH key](https://docs.github.com/en/authentication/connecting-to-github-with-ssh) with GitHub prior to using this.)
+* SSH: `/var/www/php/cima$ git clone git@github.com:QuarkNet-HEP/cima-wzh.git`
+
+(You'll need to have [established an SSH key](https://docs.github.com/en/authentication/connecting-to-github-with-ssh) with GitHub prior to using this.)
 
 * GitHub CLI: `gh repo clone QuarkNet-HEP/cima-wzh`
-  (I've never used this.  You're on your own.)
+
+(I've never used this.  You're on your own.)
 
 ## 3) Configure Apache
 
@@ -79,14 +81,22 @@ Add this configuration:
     AliasMatch   ^/elab/(.*)/cima/(.*)$      $CIMA_HOME/$2
 
     <Directory "$CIMA_HOME">
-        Options Indexes FollowSymlinks MultiViews
+        Options -Indexes FollowSymlinks MultiViews
         AllowOverride none
 	Require local
     </Directory>
 
 <VirtualHost>
 ```
-substituting for the four instances of `$CIMA_HOME` as appropriate.  CIMA is currently served in production under the I2U2 e-Labs URL tree, and its internal links reflect this.  Thus, you'll need to keep the `Alias` and `AliasMatch` directives as shown until that situation is changed. 
+substituting for the four instances of `$CIMA_HOME` as appropriate.  Notes on this configuration:
+
+* CIMA is currently served in production under the I2U2 e-Labs URL tree, and its internal links reflect this.  Thus, you'll need to keep the `Alias` and `AliasMatch` directives as shown until that situation is changed. 
+
+* The `Indexes` option allows users to access directory listings.  We disallow this with `-Indexes`.
+
+* The `FollowSymlinks` option probably does nothing, since there are no symlinks in the code.  I've never tested removing it.
+
+* The `MultiViews` option probably does nothing, too, since I'm pretty sure CIMA doesn't implement options for content negotiation.  Language negotiation might be something to implement in the future, though, so I've left it in so far.
 
 Enable the new config and reload Apache to pick up the new configuration:
 ```
