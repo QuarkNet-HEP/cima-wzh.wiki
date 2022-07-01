@@ -82,7 +82,7 @@ CIMA and MySQL should now be fully prepared to work with each other.  If you get
 
 ## Appendix A: CIMA Schema
 
-Once the CIMA database is created with `mysql> CREATE DATABASE `CIMA` CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;`, the following commands will create the nine required tables.
+Once the CIMA database is created with ``mysql> CREATE DATABASE `CIMA` CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;``, the following commands will create the nine required tables.
 
 This schema reflects the state of CIMA-WZH as of June 2022 and is highly likely to change with future development.
 
