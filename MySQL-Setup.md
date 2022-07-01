@@ -5,11 +5,11 @@ MySQL maintains its own set of user accounts that are separate from those of you
 
 MySQL includes its own "shell" program you can access with the `mysql` command.  Specifically, login as
 
-    $ mysql -u root -p
+    $ sudo mysql -u root
 
-where `-u root` means "use `mysql` as the 'root' user", and `-p` means "prompt me for the user's password".  When prompted, enter the password you set for the 'root' user when you ran `mysql_secure_installation`.  You should see a MySQL shell prompt `mysql >` where you can type commands.  (**NB:** On some systems you will have to use `$ sudo mysql -u root -p`, then enter your sudo password, *then* your MySQL 'root' password.  I still haven't figured out why different systems are different about this).
+where `-u root` means "use `mysql` as the MySQL `root` user".  When prompted, enter your `sudo` password.  You should see a MySQL shell prompt `mysql >` where you can type commands.  (**NB:** The above command works only if the MySQL `root` user is set to use `auth_socket` as its authentication plugin.  If the command doesn't work, your system may be different.  Try `$ sudo mysql -u root -p` and enter both `sudo` and the MySQL `root` password.  If that doesn't work, ask Joel or the Internet).
 
-Once you have MySQL installed with a 'root' user and password, you need to do five things to make it work with CIMA:
+Once you have MySQL installed with a `root` user and password, you need to do five things to make it work with CIMA:
 
 1) Create a MySQL user for CIMA
 2) Create a MySQL database for CIMA
