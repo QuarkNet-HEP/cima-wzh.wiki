@@ -81,7 +81,7 @@ Add this configuration:
     AliasMatch   ^/elab/(.*)/cima/(.*)$      $CIMA_HOME/$2
 
     <Directory "$CIMA_HOME">
-        Options -Indexes FollowSymlinks MultiViews
+        Options -Indexes +FollowSymlinks +MultiViews
         AllowOverride none
 	Require local
     </Directory>
